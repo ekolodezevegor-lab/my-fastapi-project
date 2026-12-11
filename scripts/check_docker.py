@@ -93,6 +93,8 @@ def main():
             code, _, saved = http(base, path)
             require(code == 200, "Запись недоступна после создания")
             docker("restart", name, capture=True)
+            mapping = docker("port", name, "80/tcp", capture=True).stdout.strip()
+            base = "http://" + mapping.splitlines()[0]
             for _ in range(100):
                 try:
                     code, _, restored = http(base, path)
